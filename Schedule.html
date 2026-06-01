@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schedule Maker - Pro Perfect Edition</title>
+<!-- นำเข้าฟอนต์เพิ่มเติมมากมายจาก Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Cinzel:wght@700&family=Fredoka:wght@600&family=Kanit:wght@600;800&family=Mali:wght@600;700&family=Mochiand+One&family=Montserrat:wght@900&family=Nunito:ital,wght@0,400;0,700;0,900;1,700&family=Pacifico&family=Prompt:wght@600;800&family=Righteous&family=Sarabun:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root {
+  --bg: #0e0b12;
+  --bg2: #130f18;
+  --panel: #1a1420;
+  --panel2: #201828;
+  --red: #e03a52;
+  --red2: #f06070;
+  --blue: #38b6d8;
+  --blue2: #70d0ee;
+  --purple: #9b6ed4;
+  --gold: #f0c060;
+  --text: #f5f0ff;
+  --text2: #a090b8;
+  --border-r: rgba(224,58,82,0.3);
+  --row-bg: rgba(18,12,24,0.82);
+  --card-r: 14px;
+  
+  /* User Custom Style Colors & Fonts */
+  --custom-card-bg: linear-gradient(150deg, #0d0a14 0%, #130d1c 50%, #0c0a12 100%);
+  --c-schedule-color: #f0c060;
+  --c-art-color: #a090b8;
+  --c-name-color: #f5f0ff;
+  --c-table-color: #f5f0ff;
+  --c-footer-color: #f5f0ff;
+  
+  --font-schedule: 'Chewy', cursive;
+  --font-name: 'Sarabun', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Sarabun', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* แก้ปัญหากล่อง Input เปลี่ยนเป็นสีขาวจากระบบ Auto-fill ของ Browser */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+    -webkit-box-shadow: 0 0 0 30px var(--panel2) inset !important;
+    -webkit-text-fill-color: var(--text) !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg2);
+  border-bottom: 1px solid rgba(224,58,82,0.2);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-logo h1 {
+  font-family: 'Chewy', cursive;
+  font-size: 22px; letter-spacing: 1px;
+  background: linear-gradient(90deg, var(--red2), var(--blue2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.topbar-btns { display: flex; gap: 8px; }
+.btn {
+  padding: 8px 18px; border-radius: 20px;
+  border: 1px solid var(--border-r);
+  background: var(--panel); color: var(--text);
+  cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-size: 12px; font-weight: 700; transition: all .2s; letter-spacing: 0.5px;
+}
+.btn:hover { background: var(--panel2); border-color: var(--blue2); }
+.btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red2); }
+.btn-clear { color: var(--text2); font-size: 12px; }
+
+/* ── LAYOUT ── */
+.main { display: flex; flex: 1; }
+
+/* ── LEFT PANEL (CONTROLS) ── */
+.left-panel {
+  width: 320px; min-width: 320px;
+  background: var(--bg2);
+  border-right: 1px solid rgba(224,58,82,0.15);
+  padding: 18px 16px;
+  display: flex; flex-direction: column; gap: 14px;
+  overflow-y: auto;
+  max-height: calc(100vh - 58px);
+}
+.sec-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 11px; font-weight: 800; letter-spacing: 2px;
+  color: var(--red2); text-transform: uppercase; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.sec-title::before { content: "🐾"; font-size: 11px; }
+
+.upload-box {
+  border: 2px dashed var(--border-r);
+  border-radius: var(--card-r);
+  min-height: 80px; position: relative; overflow: hidden;
+  cursor: pointer; background: var(--panel);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 4px; color: var(--text2); font-size: 12px;
+  transition: border-color .2s; padding: 10px;
+}
+.upload-box:hover { border-color: var(--red2); }
+.upload-box .hint { text-align: center; pointer-events: none; }
+.upload-box input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 2; width: 100%; height: 100%; }
+
+.fit-btns { display: flex; gap: 5px; margin-bottom: 8px; }
+.fit-btn {
+  flex: 1; padding: 6px; border-radius: 8px;
+  border: 1px solid var(--border-r); background: var(--panel);
+  color: var(--text2); cursor: pointer; font-size: 11px;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  transition: all .2s; text-align: center;
+}
+.fit-btn.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+.zoom-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text2); }
+.zoom-row input[type=range] { flex: 1; accent-color: var(--red); }
+.zoom-val { min-width: 34px; text-align: right; font-family: 'Nunito', sans-serif; font-weight: 700; }
+
+.form-input {
+  width: 100%; background: var(--panel2);
+  border: 1px solid var(--border-r); border-radius: 8px;
+  padding: 8px 12px; color: var(--text); font-size: 12px;
+  font-family: 'Sarabun', sans-serif; outline: none; transition: border-color .2s;
+}
+.form-input:focus { border-color: var(--red2); }
+
+.day-colors { display: flex; gap: 4px; justify-content: space-between; align-items: center; }
+.day-color-item { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; color: var(--text2); font-family: 'Nunito', sans-serif; font-weight: 700; }
+.day-color-item input[type=color] { width: 34px; height: 34px; border: none; border-radius: 50%; cursor: pointer; background: none; padding: 2px; }
+
+.color-pickers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.color-picker-box { background: var(--panel); border-radius: 8px; padding: 6px 10px; border: 1px solid var(--border-r); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.color-picker-box label { font-size: 11px; font-weight: 700; color: var(--text2); white-space: nowrap; }
+.color-picker-box input[type=color] { width: 26px; height: 26px; border: none; cursor: pointer; background: none; flex-shrink: 0; }
+
+/* ── CANVAS DISPLAY AREA ── */
+.canvas-area {
+  flex: 1; padding: 30px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: auto; background: var(--bg);
+}
+.schedule-container {
+  display: flex; align-items: center; position: relative;
+}
+
+/* ── MAIN DESIGN CARD ── */
+#schedule-card {
+  width: 860px;
+  background: var(--custom-card-bg);
+  border-radius: 24px; overflow: hidden; position: relative;
+  display: flex; flex-direction: row;
+  box-shadow: 0 15px 50px rgba(0,0,0,0.85), 0 0 0 1px rgba(224,58,82,0.15);
+}
+
+/* Stars background graphic */
+#schedule-card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 12%, rgba(255,140,160,0.8) 0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 68%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 55% 10%, rgba(120,210,255,0.7) 0%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 88% 72%, rgba(255,140,160,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 62% 85%, rgba(255,255,255,0.4) 0%, transparent 100%);
+}
+
+/* ── FANART SIDE ── */
+.fanart-side {
+  width: 320px; flex-shrink: 0; position: relative; overflow: hidden; z-index: 1;
+  background: #09060b; border-right: 1px solid rgba(255,255,255,0.05);
+}
+.fanart-wrap { position: absolute; inset: 0; overflow: hidden; }
+
+/* Changed to Background container to fix HTML2Canvas stretching bug permanently */
+#preview-img-container { position: absolute; inset: 0; pointer-events: none; transform-origin: center; }
+#preview-img { position: absolute; inset: 0; background-position: center; background-repeat: no-repeat; }
+
+.fanart-overlay {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgba(10,6,16,0.95) 0%, rgba(10,6,16,0.1) 25%, transparent 60%);
+}
+.fanart-credit {
+  position: absolute; bottom: 14px; left: 16px; right: 16px;
+  font-size: 14px; /* Increased Credit Font Size */
+  color: var(--c-art-color); font-style: italic; font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── SCHEDULE SIDE ── */
+.schedule-side {
+  flex: 1; padding: 24px 28px; display: flex; flex-direction: column; position: relative; z-index: 1; min-width: 0; justify-content: space-between;
+}
+
+/* --- Absolute Safe Header Layout --- */
+.brand-header-row {
+  display: flex; 
+  justify-content: space-between; 
+  align-items: flex-start;
+  margin-bottom: 24px; 
+  width: 100%; 
+  min-height: 95px; /* Added height for bigger fonts */
+}
+.header-titles-group {
+  display: flex; 
+  flex-direction: column; 
+  align-items: flex-start;
+  gap: 16px; /* Spacing between Schedule & Name */
+  flex: 1;
+}
+/* ขยายขนาด Schedule ให้ใหญ่ตะโกน */
+.schedule-label-inner {
+  font-family: var(--font-schedule); font-size: 56px; font-weight: 900; letter-spacing: 2px;
+  color: var(--c-schedule-color); text-transform: uppercase; line-height: 0.9;
+}
+/* ขยายขนาดชื่อ Streamer ให้ใหญ่ขึ้น */
+.streamer-name-display {
+  font-family: var(--font-name); font-weight: 800; font-size: 36px; letter-spacing: 0.5px; line-height: 1;
+  color: var(--c-name-color); text-transform: uppercase;
+}
+.logo-container-right {
+  width: 120px; 
+  height: 90px; 
+  display: flex; 
+  align-items: flex-start; 
+  justify-content: flex-end; 
+  flex-shrink: 0;
+  margin-left: 15px;
+}
+.logo-slot { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
+
+/* Day Rows Arrangement */
+.day-rows { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.day-row {
+  display: flex; align-items: center; border-radius: 10px; min-height: 56px; padding: 6px 16px; position: relative; overflow: hidden; cursor: pointer;
+}
+.day-row::before { content: ''; position: absolute; inset: 0; border-radius: 10px; background: var(--row-bg); z-index: 0; }
+
+.day-label {
+  font-family: 'Chewy', cursive; font-size: 19px; min-width: 68px; z-index: 1; position: relative; display: flex; align-items: center; gap: 4px;
+  color: var(--c-table-color);
+}
+.day-num { font-size: 11px; font-family: 'Nunito', sans-serif; font-weight: 700; opacity: 0.7; color: var(--c-table-color); margin-left: 2px; }
+
+/* Center Grid Group Alignment Wrapper */
+.day-content {
+  flex: 1; z-index: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 0 12px; min-width: 0;
+}
+.content-center-cluster {
+  display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 100%; width: auto; text-align: center;
+}
+
+.day-time {
+  font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 800; z-index: 1; position: relative; min-width: 55px; text-align: right;
+  color: var(--c-table-color);
+}
+
+/* Vector Branding SVG Icon Graphics */
+.pf-icon { width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.pf-icon svg { width: 100%; height: 100%; object-fit: contain; }
+.pf-icon.yt { background: transparent; width: 26px; height: 26px; }
+.pf-icon.yt svg { fill: #fff; width: 90%; height: 90%; }
+.pf-icon.twitch { background: transparent; }
+.pf-icon.twitch svg { fill: #fff; width: 85%; height: 85%; }
+.pf-icon.tiktok { background: transparent; }
+.pf-icon.tiktok svg { fill: #fff; width: 85%; height: 85%; }
+
+.pf-icon.x { background: transparent; }
+.pf-icon.x svg { fill: #fff; width: 75%; height: 75%; }
+.pf-icon.discord { background: transparent; }
+.pf-icon.discord svg { fill: #fff; width: 85%; height: 85%; }
+.pf-icon.other { background: rgba(255,255,255,0.2); width: 20px; height: 20px; }
+.pf-icon.other::after { content: '★'; color: #fff; font-size: 11px; font-weight: 900; }
+
+.stream-title { 
+  font-family: 'Sarabun', sans-serif; 
+  font-size: 13.5px; 
+  font-weight: 600; 
+  line-height: 1.35;
+  color: var(--c-table-color);
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+  max-width: 300px;
+}
+
+.working-inner { display: inline-flex; align-items: center; gap: 8px; font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 2px; opacity: 0.6; color: var(--c-table-color); text-transform: uppercase; }
+.offline-inner { display: inline-flex; align-items: center; gap: 8px; font-family: 'Sarabun', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 2px; opacity: 0.4; color: var(--c-table-color); text-transform: uppercase; }
+
+/* Control buttons over slots */
+.action-overlay-btns { position: absolute; right: 6px; top: 0; bottom: 0; display: none; align-items: center; gap: 4px; z-index: 10; }
+.day-row:hover .action-overlay-btns { display: flex; }
+.action-mini-btn { border: none; color: #fff !important; border-radius: 4px; width: 36px; height: 22px; cursor: pointer; font-size: 10px; font-weight: bold; font-family: 'Sarabun', sans-serif; display: flex; align-items: center; justify-content: center; }
+.action-mini-btn.edit-btn { background: #38b6d8; }
+.action-mini-btn.del-btn-new { background: #e03a52; }
+
+/* Bottom Dates Footer */
+.footer-date-bar { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: center; gap: 24px; }
+.footer-date-item { display: flex; align-items: center; gap: 6px; font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 700; opacity: 0.8; color: var(--c-footer-color); }
+.footer-date-item span.val { font-family: 'Chewy', cursive; font-size: 16px; letter-spacing: 0.5px; color: var(--c-footer-color); }
+
+/* ── MODAL WINDOW ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+.modal { background: var(--panel); border-radius: 18px; width: 370px; padding: 0; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.85); border: 1px solid var(--border-r); transform: scale(.95); transition: transform .2s; position: relative; }
+.modal-overlay.show .modal { transform: scale(1); }
+.modal-close { position: absolute; right: 12px; top: 12px; background: none; border: none; color: var(--text2); cursor: pointer; font-size: 18px; z-index: 5; }
+
+.cal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 4px; }
+.cal-nav { background: none; border: none; color: var(--text); cursor: pointer; font-size: 20px; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.cal-nav:hover { background: var(--panel2); }
+.cal-month-label { font-family: 'Chewy', cursive; font-size: 16px; letter-spacing: 1px; color: var(--text); }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; padding: 4px 14px 8px; }
+.cal-day-name { text-align: center; font-size: 10px; color: var(--text2); padding: 3px 0; font-family: 'Nunito',sans-serif; font-weight: 700; }
+.cal-day { text-align: center; padding: 6px 2px; border-radius: 7px; cursor: pointer; font-size: 12px; position: relative; font-family: 'Nunito',sans-serif; font-weight: 600; }
+.cal-day:hover { background: var(--panel2); }
+.cal-day.selected { background: var(--red); color: #fff; font-weight: 800; }
+.cal-day.today { color: var(--blue2); }
+.cal-day.today::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--blue); }
+.cal-day.has-event::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.cal-selected-label { text-align: center; font-size: 11px; color: var(--text2); padding: 6px 18px; border-top: 1px solid rgba(224,58,82,0.15); border-bottom: 1px solid rgba(224,58,82,0.15); font-family: 'Nunito',sans-serif; font-weight: 600; }
+
+.modal-form { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.form-group label { display: block; font-size: 10px; letter-spacing: 1.5px; color: var(--blue2); text-transform: uppercase; margin-bottom: 4px; font-family: 'Nunito',sans-serif; font-weight: 800; }
+.form-row { display: flex; align-items: center; gap: 8px; }
+.form-input.time-input { width: 75px; text-align: center; font-size: 15px; font-weight: 700; font-family: 'Nunito',sans-serif; }
+.time-colon { font-size: 20px; font-weight: 900; color: var(--text2); }
+
+.free-toggle { display: flex; align-items: center; gap: 9px; }
+.toggle { position: relative; width: 36px; height: 19px; display: inline-block; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--panel2); border-radius: 19px; cursor: pointer; transition: .2s; border: 1px solid var(--border-r); }
+.toggle-slider::before { content: ''; position: absolute; left: 3px; top: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--text2); transition: .2s; }
+.toggle input:checked + .toggle-slider { background: var(--red); border-color: var(--red); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(17px); background: #fff; }
+.free-toggle label { font-size: 12px; color: var(--text2); cursor: pointer; font-family: 'Nunito',sans-serif; }
+
+.modal-actions { display: flex; gap: 8px; padding: 0 16px 16px; }
+.modal-actions .btn { flex: 1; padding: 10px; text-align: center; border-radius: 20px; }
+
+/* Ensure modal select options are spaced equally using monospace/fixed-width technique */
+select option { font-family: 'Sarabun', sans-serif; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(224,58,82,0.3); border-radius: 3px; }
+
+@media (max-width: 960px) { #schedule-card { width: 680px; } .fanart-side { width: 220px; } }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <h1>Schedule Maker</h1>
+  </div>
+  <div class="topbar-btns">
+    <button class="btn btn-clear" onclick="clearAll()">ล้างทั้งหมด</button>
+    <button class="btn btn-red" onclick="exportImg('png')">💾 SAVE PNG</button>
+  </div>
+</div>
+
+<!-- MAIN WORKSPACE -->
+<div class="main">
+
+  <!-- LEFT CONTROLS PANEL -->
+  <div class="left-panel">
+
+    <!-- Fanart Options -->
+    <div>
+      <div class="sec-title">ปรับ Fanart</div>
+      <div class="upload-box">
+        <div class="hint" id="fanart-hint-text">
+          <div style="font-size:24px;margin-bottom:4px;">🖼️</div>
+          <div style="font-weight:700;">คลิกอัปโหลด Fanart</div>
+          <div style="font-size:10px;color:var(--text2);">PNG, JPG, WEBP</div>
+        </div>
+        <input type="file" id="fanart-file" accept="image/*" onchange="loadFanart(this)">
+      </div>
+      <div style="margin-top:8px;">
+        <div class="fit-btns">
+          <div class="fit-btn active" onclick="setFit('cover',this)">Fill</div>
+          <div class="fit-btn" onclick="setFit('contain',this)">Fit</div>
+          <div class="fit-btn" onclick="setFit('free',this)">Free</div>
+        </div>
+        <div class="zoom-row">
+          <span>Zoom</span>
+          <input type="range" id="zoom-slider" min="20" max="250" value="100" oninput="updateZoom(this.value)">
+          <span class="zoom-val" id="zoom-val">100%</span>
+          <button class="btn" style="padding:4px 10px;font-size:10px;border-radius:6px;" onclick="resetZoom()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logo Slots -->
+    <div>
+      <div class="sec-title">อัปโหลดโลโก้ช่อง (แสดงมุมบนขวา)</div>
+      <div class="upload-box" style="min-height: 70px;">
+        <div class="hint" id="logo-hint-text">
+          <div style="font-size:22px;margin-bottom:2px;">✨</div>
+          <div style="font-weight:700;">คลิกอัปโหลดโลโก้</div>
+          <div style="font-size:10px;color:var(--text2);">แนะนำไฟล์โปร่งใส (PNG)</div>
+        </div>
+        <input type="file" id="logo-file" accept="image/*" onchange="loadLogo(this)">
+      </div>
+    </div>
+
+    <!-- Credits & Identity -->
+    <div>
+      <div class="sec-title">Credit Fanart</div>
+      <!-- Added autocomplete off to bypass browser styling auto-fill -->
+      <input type="text" class="form-input" id="credit-input" autocomplete="off" placeholder="art by @artist" oninput="updateCredit(this.value)">
+    </div>
+
+    <div>
+      <div class="sec-title">ชื่อสตรีมเมอร์</div>
+      <input type="text" class="form-input" id="streamer-name-input" autocomplete="off" placeholder="กรอกชื่อสตรีมเมอร์" oninput="updateStreamerName(this.value)">
+    </div>
+
+    <!-- Typography Controls -->
+    <div>
+      <div class="sec-title">รูปแบบฟอนต์อักษร</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <label style="font-size: 11px; color: var(--text2); display:block; margin-bottom:3px;">ฟอนต์คำว่า SCHEDULE</label>
+          <select class="form-input" onchange="setTypography('--font-schedule', this.value)">
+            <option value="'Chewy', cursive">Chewy (ลายเส้นการ์ตูน)</option>
+            <option value="'Righteous', cursive">Righteous (โมเดิร์นหนา)</option>
+            <option value="'Pacifico', cursive">Pacifico (ลายมือพริ้วๆ)</option>
+            <option value="'Cinzel', serif">Cinzel (โรมันคลาสสิก)</option>
+            <option value="'Fredoka', sans-serif">Fredoka (กลมมนน่ารัก)</option>
+            <option value="'Mochiand One', sans-serif">Mochiand (สไตล์ญี่ปุ่น)</option>
+            <option value="'Sarabun', sans-serif">Sarabun (ทางการเรียบร้อย)</option>
+            <option value="'Prompt', sans-serif">Prompt (โมเดิร์นทางการ)</option>
+            <option value="'Kanit', sans-serif">Kanit (เหลี่ยมทันสมัย)</option>
+            <option value="'Mali', cursive">Mali (ลายมือเด็กน่ารัก)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 11px; color: var(--text2); display:block; margin-bottom:3px;">ฟอนต์ชื่อสตรีมเมอร์</label>
+          <select class="form-input" onchange="setTypography('--font-name', this.value)">
+            <option value="'Sarabun', sans-serif">Sarabun (โมเดิร์นมาตรฐาน)</option>
+            <option value="'Kanit', sans-serif">Kanit (เหลี่ยมทันสมัย)</option>
+            <option value="'Prompt', sans-serif">Prompt (โมเดิร์นทางการ)</option>
+            <option value="'Nunito', sans-serif">Nunito (อังกฤษทรงกลม)</option>
+            <option value="'Chewy', cursive">Chewy (ลายเส้นการ์ตูน)</option>
+            <option value="'Mali', cursive">Mali (ลายมือน่ารัก)</option>
+            <option value="'Cinzel', serif">Cinzel (หรูหราอลังการ)</option>
+            <option value="'Fredoka', sans-serif">Fredoka (น่ารักสดใส)</option>
+            <option value="'Righteous', cursive">Righteous (โมเดิร์นหนา)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expanded Custom Color System -->
+    <div>
+      <div class="sec-title">ระบบเลือกสีองค์ประกอบ</div>
+      <div class="color-pickers-grid">
+        <div class="color-picker-box">
+          <label>สีพื้นหลังการ์ด</label>
+          <input type="color" value="#130d1c" oninput="setCustomBgColor(this.value)">
+        </div>
+        <div class="color-picker-box">
+          <label>สี Schedule</label>
+          <input type="color" value="#f0c060" oninput="setElementColor('--c-schedule-color', this.value)">
+        </div>
+        <div class="color-picker-box">
+          <label>สี Art Credit</label>
+          <input type="color" value="#a090b8" oninput="setElementColor('--c-art-color', this.value)">
+        </div>
+        <div class="color-picker-box">
+          <label>สีชื่อสตรีมเมอร์</label>
+          <input type="color" value="#f5f0ff" oninput="setElementColor('--c-name-color', this.value)">
+        </div>
+        <div class="color-picker-box">
+          <label>สีข้อความตาราง</label>
+          <input type="color" value="#f5f0ff" oninput="setElementColor('--c-table-color', this.value)">
+        </div>
+        <div class="color-picker-box">
+          <label>สีวัน/เดือน/ปี</label>
+          <input type="color" value="#f5f0ff" oninput="setElementColor('--c-footer-color', this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Day slot custom colors -->
+    <div>
+      <div class="sec-title">สีพื้นหลังแต่ละวัน</div>
+      <div class="day-colors" id="day-colors-row"></div>
+    </div>
+
+  </div>
+
+  <!-- CANVAS DISPLAY CONTAINER -->
+  <div class="canvas-area">
+    <div class="schedule-container">
+      
+      <!-- DESIGN CARD IMAGE -->
+      <div id="schedule-card">
+
+        <!-- FANART COVER LEFT -->
+        <div class="fanart-side" id="fanart-side">
+          <div class="fanart-wrap" id="fanart-wrap">
+            <!-- New Background-based approach to prevent html2canvas stretch bug -->
+            <div id="preview-img-container" style="position: absolute; inset: 0; pointer-events: none; transform-origin: center;">
+                <div id="preview-img" style="position: absolute; inset: 0; background-position: center; background-repeat: no-repeat;"></div>
+            </div>
+            <div class="fanart-overlay"></div>
+          </div>
+          <div class="fanart-credit" id="credit-display">art by @artist</div>
+        </div>
+
+        <!-- LIST SCHEDULE RIGHT -->
+        <div class="schedule-side">
+          
+          <!-- Unified Brand Header Alignment -->
+          <div class="brand-header-row">
+            <div class="header-titles-group">
+              <div class="schedule-label-inner" id="schedule-label-text">SCHEDULE</div>
+              <div class="streamer-name-display" id="streamer-name-display">STREAMER NAME</div>
+            </div>
+            
+            <!-- Safe Logo Container -->
+            <div class="logo-container-right">
+              <img class="logo-slot" id="logo-display" src="" alt="" style="display:none;">
+            </div>
+          </div>
+
+          <!-- List slots -->
+          <div class="day-rows" id="day-rows"></div>
+
+          <!-- Bottom Dates Indicators -->
+          <div class="footer-date-bar">
+            <div class="footer-date-item">MONTH: <span class="val" id="bar-month">—</span></div>
+            <div class="footer-date-item">WEEK: <span class="val" id="bar-week">—</span></div>
+            <div class="footer-date-item">YEAR: <span class="val" id="bar-year">—</span></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- TIMETABLE FORM MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+
+    <div class="cal-header">
+      <button class="cal-nav" onclick="calPrev()">‹</button>
+      <div class="cal-month-label" id="cal-month-label">MONTH 2026</div>
+      <button class="cal-nav" onclick="calNext()">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-selected-label" id="cal-selected-label">เลือกวัน: —</div>
+
+    <div class="modal-form">
+      <div class="form-group">
+        <label>เวลาเริ่มสตรีม (เวลาไทย)</label>
+        <div class="form-row">
+          <input type="number" class="form-input time-input" id="f-hour" min="0" max="23" value="20">
+          <div class="time-colon">:</div>
+          <input type="number" class="form-input time-input" id="f-min" min="0" max="59" value="00">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>ช่องทางการสตรีม</label>
+        <select class="form-input" id="f-platform">
+          <option value="youtube">▶&emsp;YouTube</option>
+          <option value="twitch">🟣&ensp;Twitch</option>
+          <option value="tiktok">⚫&ensp;TikTok</option>
+          <option value="discord">💙&ensp;Discord</option>
+          <option value="x">𝕏&emsp;Space</option>
+          <option value="other">อื่นๆ / ไม่ระบุ</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>หัวข้อ/รายละเอียดสตรีม</label>
+        <input type="text" class="form-input" id="f-title" autocomplete="off" placeholder="พิมพ์ชื่อเกมหรือหัวข้อที่นี่">
+      </div>
+
+      <div class="form-group">
+        <div class="free-toggle">
+          <label class="toggle">
+            <input type="checkbox" id="f-free" onchange="toggleFreeMode(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+          <label for="f-free">เปิดโหมดวันหยุด / FREE DAY 🐾</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-red" id="submit-btn" onclick="addEntry()">บันทึกลงตาราง</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['MON','TUE','WED','THU','FRI','SAT','Sun'];
+const DAY_NUMS = ['01','02','03','04','05','06','07'];
+const DEFAULT_COLORS = [
+  'rgba(192,40,58,0.22)','rgba(160,36,80,0.22)','rgba(120,36,160,0.22)',
+  'rgba(72,36,180,0.22)','rgba(36,80,180,0.22)','rgba(36,140,190,0.22)','rgba(56,182,216,0.22)'
+];
+
+const PF_CLASS = {
+  youtube:'yt', twitch:'twitch', tiktok:'tiktok',
+  x:'x', discord:'discord', other:'other'
+};
+
+const PF_SVGS = {
+  youtube: `<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+  twitch: `<svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>`,
+  tiktok: `<svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.05 1.62 4.2 1.21 1.4 3 2.27 4.9 2.53v3.86c-1.77-.14-3.49-.89-4.79-2.12-.13-.12-.25-.26-.38-.39v6.51c0 4.85-3.8 9.03-8.64 9.1-5.18.23-9.58-3.72-9.64-8.91C-.1 9.77 4 5.3 9.19 5.16c.36-.01.72.01 1.08.06v3.93c-.41-.12-.84-.17-1.27-.17-2.88-.06-5.32 2.19-5.49 5.06-.23 3.32 2.41 6.19 5.73 6.36 3.19.23 5.95-2.12 6.13-5.3.01-.16.02-.32.02-.48V.02z"/></svg>`,
+  x: `<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
+  discord: `<svg viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.094 13.094 0 0 1-1.873-.894.077.077 0 0 1-.008-.128c.126-.093.252-.19.372-.287a.075.075 0 0 1 .077-.011c3.92 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.009c.12.099.246.195.373.289a.075.075 0 0 1-.006.127 12.298 12.298 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084-.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.156-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.156 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.156-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.156 2.418z"/></svg>`
+};
+
+let entries = {}, dayColors = [...DEFAULT_COLORS];
+let fitMode = 'cover', zoomVal = 100;
+let fanartOffX = 0, fanartOffY = 0;
+let isDragging = false, dragStartX, dragStartY, imgStartX, imgStartY;
+let calYear = 2026, calMonth = 5;
+let selectedDate = null, editingDay = null, selectedEntryIndex = null;
+
+function initDayColors() {
+  const row = document.getElementById('day-colors-row');
+  row.innerHTML = '';
+  DAYS.forEach((d, i) => {
+    row.innerHTML += `<div class="day-color-item">
+      <input type="color" value="${rgbaToHex(dayColors[i])}" oninput="setDayColor(${i},this.value)">
+      <span>${d}</span></div>`;
+  });
+}
+
+function rgbaToHex(rgba) {
+  const m = rgba.match(/[\d.]+/g);
+  if (!m) return '#1a1420';
+  return '#' + [m[0], m[1], m[2]].map(x => parseInt(x).toString(16).padStart(2,'0')).join('');
+}
+
+function setDayColor(i, hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  dayColors[i] = `rgba(${r},${g},${b},0.25)`;
+  renderRows();
+}
+
+function setCustomBgColor(hex) {
+  document.documentElement.style.setProperty('--custom-card-bg', hex);
+}
+
+function setElementColor(variableName, hex) {
+  document.documentElement.style.setProperty(variableName, hex);
+}
+
+function setTypography(variableName, value) {
+  document.documentElement.style.setProperty(variableName, value);
+}
+
+/* Calendar System Layout Logic */
+function renderCalendar() {
+  const MNAMES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('cal-month-label').textContent = MNAMES[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('cal-grid');
+  let html = ['SUN','MON','TUE','WED','THU','FRI','SAT'].map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  const firstDay = new Date(calYear,calMonth,1).getDay();
+  const dim = new Date(calYear,calMonth+1,0).getDate();
+  const today = new Date();
+  
+  for (let i=0;i<firstDay;i++) html += '<div></div>';
+  for (let d=1; d<=dim; d++) {
+    const isT = today.getFullYear()===calYear && today.getMonth()===calMonth && today.getDate()===d;
+    const isS = selectedDate && selectedDate.year===calYear && selectedDate.month===calMonth && selectedDate.day===d;
+    const dow = (new Date(calYear,calMonth,d).getDay()+6)%7;
+    const hasEv = entries[dow] && entries[dow].length>0;
+    html += `<div class="cal-day${isT?' today':''}${isS?' selected':''}${hasEv?' has-event':''}" onclick="selectDate(${d})">${d}</div>`;
+  }
+  grid.innerHTML = html;
+  updateCalLabel();
+}
+
+function selectDate(d) {
+  selectedDate = {year:calYear, month:calMonth, day:d};
+  editingDay = (new Date(calYear,calMonth,d).getDay()+6)%7; // 0 for Mon, 6 for Sun
+  renderCalendar(); 
+  updateCalLabel(); 
+  updateFooterDates();
+  renderRows(); // Update table row dates immediately to reflect the auto-increment week
+}
+
+function updateCalLabel() {
+  const MNAMES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('cal-selected-label').textContent =
+    selectedDate ? `เลือกวัน: ${selectedDate.day} ${MNAMES[selectedDate.month]} ${selectedDate.year}` : 'เลือกวัน: —';
+}
+
+function calPrev() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function calNext() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+
+/* Auto Date Engine based on Anchor Date */
+function updateFooterDates() {
+  if (!selectedDate || editingDay === null) return;
+  
+  let anchorDate = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+  let startDate = new Date(anchorDate);
+  startDate.setDate(anchorDate.getDate() - editingDay); // Calculate Monday of this week
+
+  let endDate = new Date(startDate);
+  endDate.setDate(startDate.getDate() + 6); // Calculate Sunday of this week
+
+  const MNAMES = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  
+  document.getElementById('bar-month').textContent = MNAMES[startDate.getMonth()];
+  document.getElementById('bar-year').textContent = startDate.getFullYear();
+  
+  document.getElementById('bar-week').textContent = 
+    `${String(startDate.getDate()).padStart(2,'0')} - ${String(endDate.getDate()).padStart(2,'0')}`;
+}
+
+/* Modal Form Core Controllers */
+function openModal() {
+  selectedEntryIndex = null;
+  document.getElementById('submit-btn').textContent = 'บันทึกลงตาราง';
+  document.getElementById('f-title').value=''; 
+  document.getElementById('f-title').disabled = false;
+  document.getElementById('f-free').checked = false;
+  
+  // Set 20:00 as absolute default every time modal is opened for a new entry
+  document.getElementById('f-hour').value = 20;
+  document.getElementById('f-min').value = '00';
+  
+  document.getElementById('modal-overlay').classList.add('show');
+  renderCalendar();
+}
+
+function openEditModal(dayIndex, entryIndex) {
+  selectedEntryIndex = entryIndex;
+  editingDay = dayIndex;
+  const entry = entries[dayIndex][entryIndex];
+  
+  document.getElementById('submit-btn').textContent = 'บันทึกการแก้ไข';
+  document.getElementById('modal-overlay').classList.add('show');
+  renderCalendar();
+  
+  if(entry.date) {
+    selectedDate = {...entry.date};
+    calYear = selectedDate.year;
+    calMonth = selectedDate.month;
+    renderCalendar();
+  }
+  
+  const [h, m] = entry.time.split(':');
+  document.getElementById('f-hour').value = parseInt(h);
+  document.getElementById('f-min').value = parseInt(m);
+  document.getElementById('f-platform').value = entry.platform;
+  document.getElementById('f-title').value = entry.isFree ? '' : entry.title;
+  document.getElementById('f-free').checked = entry.isFree;
+  toggleFreeMode(entry.isFree);
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('show'); selectedEntryIndex = null; }
+function closeModalOutside(e) { if(e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+function toggleFreeMode(isChecked) {
+  const titleInput = document.getElementById('f-title');
+  if(isChecked) {
+    titleInput.value = '';
+    titleInput.disabled = true;
+    titleInput.placeholder = 'โหมดวันหยุดเปิดใช้งานแล้ว';
+  } else {
+    titleInput.disabled = false;
+    titleInput.placeholder = 'พิมพ์ชื่อเกมหรือหัวข้อที่นี่';
+  }
+}
+
+function addEntry() {
+  if(editingDay===null){alert('กรุณาเลือกวันในปฏิทินด้านบนก่อนครับ');return;}
+  const h=String(document.getElementById('f-hour').value).padStart(2,'0');
+  const m=String(document.getElementById('f-min').value).padStart(2,'0');
+  const platform=document.getElementById('f-platform').value;
+  const isFree=document.getElementById('f-free').checked;
+  const title=isFree ? 'OFFLINE' : (document.getElementById('f-title').value || 'STREAMING');
+  
+  const dataPayload = {time:`${h}:${m}`, platform, title, isFree, date:selectedDate?{...selectedDate}:null};
+  
+  if(!entries[editingDay]) entries[editingDay]=[];
+  
+  if(selectedEntryIndex !== null) {
+    entries[editingDay][selectedEntryIndex] = dataPayload;
+  } else {
+    entries[editingDay].push(dataPayload);
+  }
+  
+  renderRows(); closeModal();
+}
+
+function deleteEntry(di,ei) { entries[di].splice(ei,1); if(!entries[di].length) delete entries[di]; renderRows(); }
+
+/* Rendering standard list table format with Auto-Date generation */
+function renderRows() {
+  const c=document.getElementById('day-rows');
+  let html='';
+  
+  let anchorDate = null;
+  if (selectedDate && editingDay !== null) {
+      anchorDate = new Date(selectedDate.year, selectedDate.month, selectedDate.day);
+  }
+
+  DAYS.forEach((day,i) => {
+    const color=dayColors[i];
+    const ents=entries[i]||[];
+    
+    // Auto-calculating date digits based on anchor
+    let dateNumStr = DAY_NUMS[i];
+    if (anchorDate) {
+        let diff = i - editingDay;
+        let rowDate = new Date(anchorDate);
+        rowDate.setDate(anchorDate.getDate() + diff);
+        dateNumStr = String(rowDate.getDate()).padStart(2, '0');
+    }
+    
+    if(ents.length===0){
+      html+=`<div class="day-row" onclick="openModalForDay(${i})" style="--row-bg:${color};">
+        <div class="day-label" style="color:inherit;">${day} <span class="day-num">${dateNumStr}</span></div>
+        <div class="day-content">
+          <div class="content-center-cluster">
+            <div class="working-inner">✨ WORKING ✨</div>
+          </div>
+        </div>
+        <div class="day-time">— : —</div>
+      </div>`;
+    } else {
+      ents.forEach((entry,ei) => {
+        const pfcls=PF_CLASS[entry.platform]||'other';
+        const pfSvg=PF_SVGS[entry.platform]||'';
+        
+        let contentInnerHtml = '';
+        if(entry.isFree) {
+          contentInnerHtml = `<div class="content-center-cluster"><div class="offline-inner">✨ — OFFLINE — ✨</div></div>`;
+        } else {
+          const iconHtml = `<div class="pf-icon ${pfcls}">${pfSvg}</div>`;
+          
+          /* Cluster groups elements cleanly, removed thumbnail */
+          contentInnerHtml = `
+            <div class="content-center-cluster">
+              ${iconHtml}
+              <div class="stream-title">${entry.title}</div>
+            </div>
+          `;
+        }
+        
+        const rowFilterStyle = entry.isFree ? 'filter: brightness(0.45) saturate(0.65);' : '';
+        const displayTime = entry.isFree ? '— : —' : entry.time;
+        
+        html+=`<div class="day-row" style="--row-bg:${color}; ${rowFilterStyle}" onclick="openEditModal(${i},${ei})">
+          <div class="day-label" style="color:inherit;">${day} <span class="day-num">${dateNumStr}</span></div>
+          <div class="day-content">
+            ${contentInnerHtml}
+          </div>
+          <div class="day-time">${displayTime}</div>
+          <div class="action-overlay-btns">
+             <button class="action-mini-btn edit-btn" onclick="event.stopPropagation();openEditModal(${i},${ei})">✏️</button>
+             <button class="action-mini-btn del-btn-new" onclick="event.stopPropagation();deleteEntry(${i},${ei})">✕</button>
+          </div>
+        </div>`;
+      });
+    }
+  });
+  c.innerHTML=html;
+}
+
+function openModalForDay(i) { editingDay=i; openModal(); }
+
+/* Logo configuration loading */
+function loadLogo(input) {
+  if(!input.files[0]) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const slot = document.getElementById('logo-display');
+    slot.src = e.target.result; slot.style.display = 'block';
+    document.getElementById('logo-hint-text').innerHTML = '✓ โลโก้อัปโหลดแล้ว<br><span style="font-size:10px;color:var(--blue2)">คลิกเพื่อเปลี่ยนรูป</span>';
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+/* Fanart background asset controllers (Stretch fix applied via CSS logic adjustment) */
+let fanartSrc = '';
+function loadFanart(input) {
+  if(!input.files[0])return;
+  const r=new FileReader(); r.onload=e=>{
+    fanartSrc = e.target.result;
+    fanartOffX=0; fanartOffY=0; zoomVal=100;
+    document.getElementById('zoom-slider').value=100;
+    document.getElementById('zoom-val').textContent='100%';
+    applyFanart();
+    document.getElementById('fanart-hint-text').innerHTML = '✓ แฟนอาร์ตอัปโหลดแล้ว<br><span style="font-size:10px;color:var(--blue2)">คลิกเพื่อเปลี่ยนรูป</span>';
+  }; r.readAsDataURL(input.files[0]);
+}
+function setFit(mode,btn){fitMode=mode;document.querySelectorAll('.fit-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFanart();}
+function updateZoom(v){zoomVal=parseInt(v);document.getElementById('zoom-slider').value=100;document.getElementById('zoom-val').textContent=v+'%';applyFanart();}
+function resetZoom(){zoomVal=100;fanartOffX=0;fanartOffY=0;document.getElementById('zoom-slider').value=100;document.getElementById('zoom-val').textContent='100%';applyFanart();}
+
+function applyFanart() {
+  if(!fanartSrc) return;
+  const bgDiv = document.getElementById('preview-img');
+  const container = document.getElementById('preview-img-container');
+
+  bgDiv.style.backgroundImage = `url(${fanartSrc})`;
+
+  if (fitMode === 'cover') {
+    bgDiv.style.backgroundSize = 'cover';
+  } else if (fitMode === 'contain') {
+    bgDiv.style.backgroundSize = 'contain';
+  } else {
+    bgDiv.style.backgroundSize = 'auto'; // Free
+  }
+
+  container.style.transform = `translate(${fanartOffX}px, ${fanartOffY}px) scale(${zoomVal/100})`;
+}
+
+const fanartWrap=document.getElementById('fanart-wrap');
+fanartWrap.addEventListener('mousedown',e=>{if(e.target.tagName==='INPUT')return;isDragging=true;dragStartX=e.clientX;dragStartY=e.clientY;imgStartX=fanartOffX;imgStartY=fanartOffY;fanartWrap.style.cursor='grabbing';});
+document.addEventListener('mousemove',e=>{if(!isDragging)return;fanartOffX=imgStartX+(e.clientX-dragStartX);fanartOffY=imgStartY+(e.clientY-dragStartY);applyFanart();});
+document.addEventListener('mouseup',()=>{isDragging=false;fanartWrap.style.cursor='';});
+
+function updateCredit(v){document.getElementById('credit-display').textContent=v||'art by @artist';}
+function updateStreamerName(v){document.getElementById('streamer-name-display').textContent=v.toUpperCase()||'STREAMER NAME';}
+
+function clearAll() {
+  if(!confirm('คุณต้องการรีเซ็ตล้างข้อมูลทั้งหมดใช่ไหม?'))return;
+  entries={};
+  selectedDate=null;
+  editingDay=null;
+  fanartSrc='';
+  document.getElementById('preview-img').style.backgroundImage='none';
+  document.getElementById('logo-display').src=''; document.getElementById('logo-display').style.display='none';
+  document.getElementById('fanart-hint-text').innerHTML = '<div style="font-size:24px;margin-bottom:4px;">🖼️</div><div style="font-weight:700;">คลิกอัปโหลด Fanart</div><div style="font-size:10px;color:var(--text2);">PNG, JPG, WEBP</div>';
+  document.getElementById('logo-hint-text').innerHTML='<div style="font-size:22px;margin-bottom:2px;">&#x2728;</div><div style="font-weight:700;">คลิกอัปโหลดโลโก้</div><div style="font-size:10px;color:var(--text2);">แนะนำไฟล์โปร่งใส (PNG)</div>';
+  document.getElementById('credit-input').value=''; document.getElementById('streamer-name-input').value='';
+  updateCredit(''); updateStreamerName(''); renderRows();
+}
+
+async function exportImg() {
+  const overlayBtns = document.querySelectorAll('.action-overlay-btns');
+  overlayBtns.forEach(b => b.setAttribute('style', 'display: none !important'));
+  
+  const canvas=await html2canvas(document.getElementById('schedule-card'),{
+      scale:2,
+      useCORS:true,
+      allowTaint:true,
+      backgroundColor:null,
+      logging:false
+  });
+  
+  overlayBtns.forEach(b => b.removeAttribute('style'));
+  
+  const link=document.createElement('a');
+  link.href = canvas.toDataURL('image/png');
+  link.download='stream-schedule.png'; 
+  link.click();
+}
+
+function init() {
+  initDayColors(); renderCalendar(); renderRows();
+  const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth();
+  const MNAMES=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  document.getElementById('bar-month').textContent=MNAMES[n.getMonth()];
+  document.getElementById('bar-year').textContent=n.getFullYear();
+  document.getElementById('bar-week').textContent='01 - 07';
+}
+init();
+</script>
+</body>
+</html>
