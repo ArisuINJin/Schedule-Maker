@@ -1174,7 +1174,7 @@ async function exportImg(format = 'png') {
             logging: false,
             onclone: (clonedDoc) => {
               clonedDoc.querySelectorAll('.action-overlay-btns').forEach(b => b.style.display = 'none');
-              clonedDoc.querySelectorAll('.day-row, .social-link-item').forEach(el => {
+              clonedDoc.querySelectorAll('.day-row, .social-link-item, .fanart-side').forEach(el => {
                 el.style.boxShadow = 'none'; 
                 el.style.backdropFilter = 'none'; 
                 });
